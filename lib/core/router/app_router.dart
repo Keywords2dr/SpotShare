@@ -10,6 +10,7 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/explore/presentation/explore_feed_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
+import '../../features/profile/presentation/following_list_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/public_profile_screen.dart';
 import '../../features/spots/domain/spot_model.dart';
@@ -84,6 +85,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile/edit',
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/users/:uid/following',
+        builder: (context, state) {
+          final uid = state.pathParameters['uid'] ?? '';
+          return FollowingListScreen(userId: uid);
+        },
       ),
       GoRoute(
         path: '/users/:uid',

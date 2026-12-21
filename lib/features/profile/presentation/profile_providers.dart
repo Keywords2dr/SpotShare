@@ -38,6 +38,11 @@ final isFollowingProvider =
       );
 });
 
+final followingListProvider =
+    StreamProvider.family<List<UserProfileModel>, String>((ref, userId) {
+  return ref.watch(profileRepositoryProvider).watchFollowing(userId);
+});
+
 final userSpotsProvider =
     StreamProvider.family<List<SpotModel>, String>((ref, userId) {
   return ref.watch(spotRepositoryProvider).watchUserSpots(userId);

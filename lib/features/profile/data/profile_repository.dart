@@ -247,6 +247,39 @@ class ProfileRepository {
         .map((doc) => doc.exists);
   }
 
+  Stream<List<UserProfileModel>> watchFollowing(String userId) {
+    if (userId.isEmpty) {
+      return Stream.value(const <UserProfileModel>[]);
+    }
+    return _usersRef
+        .doc(userId)
+        .collection('following')
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .asyncMap((snapshot) async {
+      final orderedIds = snapshot.docs.map((doc) => doc.id).toList();
+      if (orderedIds.isEmpty) {
+        return const <UserProfileModel>[];
+      }
+
+      final profilesById = <String, UserProfileModel>{};
+      for (var i = 0; i < orderedIds.length; i += 30) {
+        final end = i + 30 < orderedIds.length ? i + 30 : orderedIds.length;
+        final chunk = orderedIds.sublist(i, end);
+        final usersSnap =
+            await _usersRef.where(FieldPath.documentId, whereIn: chunk).get();
+        for (final doc in usersSnap.docs) {
+          profilesById[doc.id] = UserProfileModel.fromFirestore(doc);
+        }
+      }
+
+      return [
+        for (final id in orderedIds)
+          if (profilesById.containsKey(id)) profilesById[id]!,
+      ];
+    });
+  }
+
   Future<bool> toggleFollow({
     required String currentUserId,
     required String targetUserId,

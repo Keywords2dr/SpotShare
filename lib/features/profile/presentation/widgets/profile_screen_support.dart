@@ -207,6 +207,7 @@ class ProfileHeaderSection extends StatelessWidget {
     required this.onCopyHandle,
     required this.onEditProfile,
     required this.onPickAvatar,
+    this.onOpenFollowing,
     this.errorMessage,
     this.onRetry,
   });
@@ -216,6 +217,7 @@ class ProfileHeaderSection extends StatelessWidget {
   final VoidCallback onCopyHandle;
   final VoidCallback onEditProfile;
   final VoidCallback onPickAvatar;
+  final VoidCallback? onOpenFollowing;
   final String? errorMessage;
   final VoidCallback? onRetry;
 
@@ -341,6 +343,7 @@ class ProfileHeaderSection extends StatelessWidget {
                           key: const Key('profile_stat_following'),
                           count: profile.followingCount,
                           label: 'Đã follow',
+                          onTap: onOpenFollowing,
                         ),
                         _ProfileStatItem(
                           key: const Key('profile_stat_followers'),
@@ -479,15 +482,17 @@ class _ProfileStatItem extends StatelessWidget {
     super.key,
     required this.count,
     required this.label,
+    this.onTap,
   });
 
   final int count;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -504,6 +509,21 @@ class _ProfileStatItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+
+    if (onTap == null) return content;
+
+    return Semantics(
+      button: true,
+      label: '$label: $count',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: content,
+        ),
+      ),
     );
   }
 }

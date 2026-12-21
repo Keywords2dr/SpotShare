@@ -260,6 +260,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onCopyHandle: () => _copyHandle(profile.handle),
                 onEditProfile: () => context.push('/profile/edit'),
                 onPickAvatar: () => _pickAndUploadAvatar(authUser),
+                onOpenFollowing: () =>
+                    context.push('/users/${authUser.uid}/following'),
               ),
             ),
             SliverPersistentHeader(

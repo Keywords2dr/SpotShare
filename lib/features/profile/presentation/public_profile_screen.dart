@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/cloudinary_url_helper.dart';
 import 'profile_providers.dart';
@@ -155,6 +156,9 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                                     _PublicStatItem(
                                       count: profile.followingCount,
                                       label: 'Đã follow',
+                                      onTap: () => context.push(
+                                        '/users/${widget.userId}/following',
+                                      ),
                                     ),
                                     const SizedBox(width: 20),
                                     _PublicStatItem(
@@ -280,15 +284,17 @@ class _PublicStatItem extends StatelessWidget {
   const _PublicStatItem({
     required this.count,
     required this.label,
+    this.onTap,
   });
 
   final int count;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -304,6 +310,17 @@ class _PublicStatItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+
+    if (onTap == null) return content;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: content,
+      ),
     );
   }
 }
